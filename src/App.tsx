@@ -7,6 +7,9 @@ import Helper from "./pages/Helper";
 import Home from "./pages/Home";
 import Learn from "./pages/Learn";
 import MyPage from "./pages/MyPage";
+import PracticeList from "./pages/PracticeList";
+import PracticePlay from "./pages/PracticePlay";
+import Records from "./pages/Records";
 import Translate from "./pages/Translate";
 
 export default function App() {
@@ -21,8 +24,10 @@ export default function App() {
             <Route path="learn" element={<Learn />} />
             <Route path="me" element={<MyPage />} />
             <Route path="helper" element={<Helper />} />
-            {/* 4부에서 실제 화면으로 바뀝니다 */}
-            <Route path="practice" element={<ComingSoon id="practice" />} />
+            <Route path="practice" element={<PracticeList />} />
+            <Route path="practice/:slug" element={<PracticePlay />} />
+            <Route path="practice/:slug/:missionId" element={<PracticePlay />} />
+            <Route path="records" element={<Records />} />
             <Route path="soon/:id" element={<ComingSoon />} />
             <Route path="*" element={<ComingSoon />} />
           </Route>

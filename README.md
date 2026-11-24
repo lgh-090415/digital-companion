@@ -10,8 +10,8 @@
 | **1부** | 프로젝트 기반: 서버(AI 연결), DB 스키마·보안정책, 매장 템플릿 6곳 | ✅ (무료 버전으로 수정) |
 | 2부 | 공통 화면: 메인 화면 8카드, 하단 메뉴, 글씨·버튼 크기, 고대비, 음성 읽기·듣기, 음성 질문·영어 번역 | ✅ |
 | 3부 | ① 카메라·화면공유 AI 도우미 (동의·켜짐 표시·자동 꺼짐·사진 미저장, 다음/다른 말로/잘못 눌렀어요/영어 뜻/크게 보기) | ✅ |
-| 4부 | ③ 매장별 가상 키오스크 연습 + 결과 분석 | 다음 |
-| 5부 | ② 매장 QR 만들기·찍기, 매장 안내 페이지 | |
+| 4부 | ③ 매장별 가상 키오스크 연습(따라 하기·혼자·자유) + 결과 분석·추천·AI 조언 + 학습 기록(이 기기) | ✅ |
+| 5부 | ② 매장 QR 만들기·찍기, 매장 안내 페이지 | 다음 |
 | 6부 | 로그인·회원가입(Supabase) + 학습 기록 저장 | |
 
 ## 1부 파일 구성 (읽는 순서 추천)
@@ -28,7 +28,9 @@ src/lib/speech.ts    ← 읽어주기(TTS)·말로 입력(STT) — 브라우저 
 src/lib/features.ts  ← 메인 화면 8개 기능 목록 (준비 중 표시 포함)
 src/components/      ← 공통 틀(위·아래 메뉴)과 큰 버튼·스위치
 src/lib/camera.ts    ← 카메라·화면 공유 켜기/끄기, 사진 한 장 만들기(크게 보기 자르기 포함)
-src/pages/           ← 화면별 파일 (Home, Helper, Ask, Translate, MyPage, Learn, ComingSoon)
+src/lib/records.ts   ← 연습 기록 저장·요약·다음 연습 추천(규칙 기반)
+src/components/KioskScreen.tsx ← 가상 키오스크 화면
+src/pages/           ← 화면별 파일 (Home, Helper, PracticeList, PracticePlay, Records, Ask, Translate, MyPage, Learn, ComingSoon)
 ```
 
 ### 꼭 알아 둘 설계 3가지

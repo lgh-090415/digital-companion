@@ -95,3 +95,16 @@ body {
     animation: none !important;
   }
 }
+
+/* 가상 키오스크: 누를 버튼 반짝임, 잘못 누른 버튼 흔들림 */
+@keyframes kiosk-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 159, 26, 0.7); }
+  50% { box-shadow: 0 0 0 10px rgba(255, 159, 26, 0); }
+}
+@keyframes kiosk-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.kiosk-pulse { animation: kiosk-pulse 1.4s ease-in-out infinite; }
+.kiosk-shake { animation: kiosk-shake 0.35s ease-in-out 2; }
