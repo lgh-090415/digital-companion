@@ -25,7 +25,11 @@ export function activeProvider(): Provider | null {
 }
 
 // 무료 등급 모델 이름은 자주 바뀝니다. 오류가 나면 Google AI Studio에서 지금 이름을 확인해 GEMINI_MODEL 에 넣으세요.
-const GEMINI_MODELS = () => [env("GEMINI_MODEL") || "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+// 앞 모델이 혼잡(503)·사용량 초과(429)·없음(404)이면 다음 모델로 차례로 넘어갑니다.
+const GEMINI_MODELS = () => {
+  const list = [env("GEMINI_MODEL"), "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"].filter(Boolean);
+  return [...new Set(list)];
+};
 const CLAUDE_MODEL = () => env("ANTHROPIC_MODEL") || "claude-sonnet-5-5";
 
 export function providerInfo() {
@@ -73,16 +77,22 @@ let claude: Anthropic | null = null;
 const geminiClient = () => (gemini ??= new GoogleGenAI({ apiKey: env("GEMINI_API_KEY") }));
 const claudeClient = () => (claude ??= new Anthropic({ apiKey: env("ANTHROPIC_API_KEY") }));
 
-/** Gemini: 첫 모델이 사용량 초과(429)거나 없으면(404) 가벼운 모델로 한 번 더 시도 */
-async function withGeminiFallback<T>(fn: (model: string) => Promise<T>): Promise<T> {
-  const [main, backup] = GEMINI_MODELS();
-  try {
-    return await fn(main);
-  } catch (e) {
-    const s = (e as { status?: number })?.status;
-    if ((s === 429 || s === 404) && backup !== main) return await fn(backup);
-    throw e;
+/** Gemini: 혼잡·한도 초과·모델 없음이면 다음 모델로 넘어가며 시도 */
+export async function withGeminiFallback<T>(fn: (model: string) => Promise<T>): Promise<T> {
+  const models = GEMINI_MODELS();
+  let lastError: unknown;
+  for (const model of models) {
+    try {
+      return await fn(model);
+    } catch (e) {
+      lastError = e;
+      const s = (e as { status?: number })?.status;
+      const retryable = s === 429 || s === 404 || s === 500 || s === 503;
+      if (!retryable) throw e;
+      console.warn(`[AI] ${model} 사용 불가(${s}) → 다음 모델 시도`);
+    }
   }
+  throw lastError;
 }
 
 // ─────────────────────────── 공통 호출 2가지 ───────────────────────────

@@ -40,13 +40,13 @@ function SetupCheck() {
       <p className="text-muted mt-1">아래 항목이 모두 ✅ 이면 다음 단계로 넘어갈 준비가 됐어요.</p>
       {err && <p className="mt-4 rounded-2xl bg-warn-bg text-warn p-4 font-bold">{err}</p>}
       <ul className="mt-5 space-y-3">
-        <Row ok={health ? health.ok : err ? false : null} label="서버 연결" help="Replit의 Run 버튼을 눌러 서버를 켜 주세요." />
+        <Row ok={health ? health.ok : err ? false : null} label="서버 연결" help="터미널에서 npm run build && npm start 로 서버를 켜 주세요." />
         <Row
           ok={health ? health.ai : err ? false : null}
           label={health?.ai ? `AI 연결됨 (${health.provider === "gemini" ? "Google Gemini 무료" : "Claude"} · ${health.model})` : "AI 키"}
-          help="Replit Secrets에 GEMINI_API_KEY 를 넣고 Stop → Run 하세요. (Google AI Studio에서 무료 발급)"
+          help=".env 에 GEMINI_API_KEY 를 넣고 서버를 다시 켜 주세요. (Google AI Studio에서 무료 발급)"
         />
-        <Row ok={supabaseOk} label="Supabase 연결 정보" help="Secrets에 VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY 를 넣고 다시 빌드하세요." />
+        <Row ok={supabaseOk} label="Supabase 연결 정보" help=".env 에 VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY 를 넣고 다시 빌드하세요." />
       </ul>
       {health?.freeTierNotice && (
         <p className="mt-4 rounded-2xl bg-warn-bg text-warn p-4 text-[0.9rem]">
