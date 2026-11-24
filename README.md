@@ -1,0 +1,72 @@
+# 디지털 동행 (Digital Companion)
+
+고령층이 키오스크와 디지털 기기를 혼자 쓸 수 있게 돕는 AI 웹앱입니다.
+핵심 방향: **① 카메라로 키오스크 비추면 AI 안내** + ② 매장 QR + ③ 매장별 가상 연습
+
+## 진행 단계
+
+| 부 | 내용 | 상태 |
+|---|---|---|
+| **1부** | 프로젝트 기반: 서버(AI 연결), DB 스키마·보안정책, 매장 템플릿 6곳 | ✅ (무료 버전으로 수정) |
+| 2부 | 공통 화면: 메인 화면 8카드, 하단 메뉴, 글씨·버튼 크기, 고대비, 음성 읽기·듣기 | 다음 |
+| 3부 | ① 카메라·화면공유 AI 도우미 | |
+| 4부 | ③ 매장별 가상 키오스크 연습 + 결과 분석 | |
+| 5부 | ② 매장 QR 만들기·찍기, 매장 안내 페이지 | |
+| 6부 | 로그인·회원가입(Supabase) + 학습 기록 저장 | |
+
+## 1부 파일 구성 (읽는 순서 추천)
+
+```
+shared/stores.ts     ← 매장 키오스크 템플릿 (화면 순서·버튼·연습 과제). 4부·3부가 같이 씀
+server/ai.ts         ← AI 호출 전부. 화면 안내(/api/guide), 대화(/api/chat)
+                       Gemini(무료)·Claude(유료) 중 Secrets에 있는 키로 자동 선택
+server/index.ts      ← 서버 입구. 입력 검사, 사용량 제한, 화면 파일 제공
+supabase/schema.sql  ← 테이블 4개 + RLS(본인 데이터만 접근) + 가입 시 프로필 자동 생성
+src/main.tsx         ← (임시) 설정 확인 화면. 2부에서 실제 앱으로 교체
+```
+
+### 꼭 알아 둘 설계 3가지
+0. **무료로 시작** — 기본 AI는 Google Gemini 무료 등급입니다. 결제 정보를 연결하지 않으면 요금이 나가지 않습니다.
+   - 단, 무료 등급은 보낸 사진·글이 Google 제품 개선에 쓰일 수 있습니다. 시험·발표용으로만 쓰고, 실제 서비스는 유료 등급이나 Claude(ANTHROPIC_API_KEY)로 바꾸세요.
+   - 무료 모델 이름은 자주 바뀝니다. "모델 이름이 바뀌었어요" 오류가 나면 AI Studio에서 지금 이름을 확인해 `GEMINI_MODEL`에 넣으세요.
+1. **API 키는 서버에만** — 화면 코드는 `/api/...`만 부르고, AI 키는 `server/ai.ts`에서만 읽습니다.
+2. **사진은 저장하지 않음** — `/api/guide`로 온 사진은 AI에 전달만 하고 함수가 끝나면 사라집니다. DB 어디에도 사진 칸이 없습니다.
+3. **AI 답을 정해진 틀로 받음** — `give_guidance` 도구(tool)를 강제해서 "지금 화면 / 할 일 / 버튼 이름 / 위치 / 영어 뜻 / 민감 화면 여부 / 확신도"를 항상 같은 모양으로 받습니다. 그래서 3부 화면에서 깔끔하게 보여 줄 수 있습니다.
+
+## GitHub Codespaces에서 실행하기 (무료)
+
+> Replit 무료(Starter) 플랜은 2026-11 현재 새 프로젝트 만들기가 막혀 있어 Codespaces를 씁니다.
+> GitHub 무료 계정은 매달 2코어 기준 약 60시간을 무료로 쓸 수 있습니다. 카드를 등록하지 않으면 한도를 넘어도 요금이 나가지 않고 멈춥니다.
+
+1. GitHub 저장소 화면 → 초록색 **Code** 버튼 → **Codespaces** 탭 → **Create codespace on main**
+2. 1~2분 기다리면 브라우저 안에 편집기가 열리고, 자동으로 `npm install`과 `.env` 파일 만들기가 실행됩니다
+3. 왼쪽 파일 목록에서 **`.env`** 를 열고 값 3개를 채웁니다 (이 파일은 GitHub에 올라가지 않습니다)
+   ```
+   GEMINI_API_KEY=AI Studio에서 만든 키
+   VITE_SUPABASE_URL=https://xxxx.supabase.co
+   VITE_SUPABASE_ANON_KEY=sb_publishable_... (또는 eyJ...)
+   ```
+4. 아래 **터미널**에 입력: `npm run build && npm start`
+5. 오른쪽 아래 "포트 3000에서 앱이 실행 중" 알림 → **브라우저에서 열기**
+6. 휴대폰·태블릿에서 보려면: 아래 **포트(PORTS)** 탭 → 3000 줄 오른쪽 클릭 → **포트 공개 범위 → Public** → 주소 복사
+
+> 다 쓰면 왼쪽 아래 **Codespaces → Stop Current Codespace** 로 꺼 두세요. 켜져 있는 시간만큼 무료 시간이 줄어듭니다. (30분 동안 쓰지 않으면 자동으로 꺼집니다)
+
+### Replit 유료 플랜으로 쓸 때
+`.replit` 파일이 그대로 있어서 Import 후 Secrets에 위 3개 값을 넣고 Run 하면 됩니다.
+
+## Supabase 설정
+Supabase 대시보드 → **SQL Editor** → `supabase/schema.sql` 전체 붙여넣기 → **Run**
+
+## 직접 확인해 보기 (Shell)
+```bash
+curl -s localhost:3000/api/health   # Codespaces 터미널에서
+# {"ok":true,"ai":true,"provider":"gemini","model":"gemini-3.8-flash",...}  ← ai가 false면 키 확인
+```
+
+## 1부에서 테스트한 것
+- 타입 검사·빌드 통과
+- 매장 템플릿 6곳의 모든 버튼 연결과 연습 과제 경로 자동 검사 통과 (`validateStores()`)
+- 서버: 키 없을 때·사진 없을 때·잘못된 요청 → 한국어 안내 메시지 확인
+- 키 없음 / 가짜 키 / 인터넷 연결 실패 때 한국어 안내와 Console 원인 기록 확인
+- 실제 AI 응답은 진짜 키로 Codespaces에서 확인이 필요합니다

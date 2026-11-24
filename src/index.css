@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 색 변수: 기본(따뜻한 흰색 + 연한 파랑·초록) */
+:root {
+  --bg: 251 250 247;
+  --card: 255 255 255;
+  --ink: 31 42 55;
+  --muted: 75 85 99;
+  --line: 222 228 236;
+  --primary: 47 107 201;
+  --on-primary: 255 255 255;
+  --sky: 232 241 252;
+  --accent: 30 132 90;
+  --mint: 228 245 236;
+  --warn: 146 84 0;
+  --warn-bg: 255 244 219;
+  --danger: 185 28 28;
+  font-size: 20px; /* 기본 글씨를 크게 시작 (2부에서 조절 기능 연결) */
+}
+
+/* 고대비 모드 (2부에서 켜고 끄는 버튼 연결) */
+html.hc {
+  --bg: 0 0 0;
+  --card: 0 0 0;
+  --ink: 255 255 255;
+  --muted: 230 230 230;
+  --line: 255 255 255;
+  --primary: 255 230 0;
+  --on-primary: 0 0 0;
+  --sky: 20 20 20;
+  --accent: 120 255 170;
+  --mint: 20 20 20;
+  --warn: 255 230 0;
+  --warn-bg: 30 30 0;
+  --danger: 255 120 120;
+}
+
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  word-break: keep-all;
+}

@@ -1,0 +1,16 @@
+{
+  "name": "디지털 동행",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm install && (test -f .env || cp .env.example .env)",
+  "forwardPorts": [3000, 5173],
+  "portsAttributes": {
+    "3000": { "label": "디지털 동행 (npm start)", "onAutoForward": "openBrowser" },
+    "5173": { "label": "개발 화면 (npm run dev)", "onAutoForward": "openBrowser" }
+  },
+  "hostRequirements": { "cpus": 2 },
+  "customizations": {
+    "vscode": {
+      "settings": { "files.autoSave": "afterDelay" }
+    }
+  }
+}
