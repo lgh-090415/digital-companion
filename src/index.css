@@ -108,3 +108,10 @@ body {
 }
 .kiosk-pulse { animation: kiosk-pulse 1.4s ease-in-out infinite; }
 .kiosk-shake { animation: kiosk-shake 0.35s ease-in-out 2; }
+
+/* 포스터 인쇄 */
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #fff !important; }
+  .print\:hidden { display: none !important; }
+}

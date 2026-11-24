@@ -44,6 +44,15 @@ export default function Home() {
         <p className="text-muted mt-1">아래에서 하고 싶은 일을 눌러 주세요. 천천히 하셔도 괜찮아요.</p>
       </section>
 
+      <Link to="/scan" className="card tile flex items-center gap-3 px-5 py-3 mb-3 bg-mint border-transparent hover:shadow-md" aria-label="매장 QR 찍기. 키오스크 옆 QR을 찍으면 그 매장에 맞춰 도와드려요">
+        <span aria-hidden className="text-[1.8rem]">🔳</span>
+        <span className="flex-1">
+          <span className="font-extrabold text-[1.1rem] block">매장 QR 찍기</span>
+          <span className="text-muted text-[0.88rem]">키오스크 옆 QR을 찍으면 그 매장에 맞춰 도와드려요</span>
+        </span>
+        <span aria-hidden className="text-primary font-bold text-[1.4rem]">→</span>
+      </Link>
+
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         <FeatureCard f={first} wide />
         {rest.map((f) => (

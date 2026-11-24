@@ -1,4 +1,5 @@
 /** 마이페이지: 접근성 설정 + 앱 상태 (로그인은 6부) */
+import { Link } from "react-router-dom";
 import { Notice, PageHeader, Segmented, SpeakButton, Toggle } from "../components/ui";
 import { supabaseConfigured, useHealth } from "../lib/api";
 import { FONT_LABEL, useSettings, type ButtonSize, type FontSize } from "../lib/settings";
@@ -145,6 +146,10 @@ export default function MyPage() {
           )}
         </div>
       </section>
+
+      <Link to="/stores" className="btn-soft w-full">
+        <span aria-hidden>🏪</span> 점주·관리자용: 매장 QR 만들기
+      </Link>
 
       <button type="button" className="btn-line w-full" onClick={reset}>
         설정을 처음 상태로 되돌리기
