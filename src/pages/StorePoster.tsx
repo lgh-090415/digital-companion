@@ -51,7 +51,7 @@ export default function StorePoster() {
           <li>③ 화면에 뜬 주소를 눌러요</li>
         </ol>
         <p className="mt-8 text-[18px] text-[#444]">비밀번호·카드번호는 절대 묻지 않아요. 무료예요.</p>
-        <p className="mt-2 text-[18px] font-extrabold text-[#2962c4]">🤝 디지털 동행</p>
+        <img src="/logo.png" alt="디지털 동행" className="mt-4 h-[60px] w-auto" />
       </article>
     </div>
   );

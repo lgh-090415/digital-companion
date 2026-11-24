@@ -1,0 +1,16 @@
+{
+  "name": "디지털 동행",
+  "short_name": "디지털 동행",
+  "description": "키오스크와 디지털 기기를 혼자 쓸 수 있게 돕는 AI 도우미",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#2962C4",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

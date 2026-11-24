@@ -39,16 +39,16 @@ function Header() {
   return (
     <header className="sticky top-0 z-20 bg-bg/95 backdrop-blur border-b border-line" data-noread>
       <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2">
-        <Link to="/" className="flex items-center gap-2 font-extrabold text-[1.2rem] sm:text-[1.35rem] text-primary mr-auto shrink-0 whitespace-nowrap" aria-label="디지털 동행 홈으로">
-          <span aria-hidden className="hidden sm:inline text-[1.6rem]">🤝</span>
+        <Link to="/" className="flex items-center gap-1.5 sm:gap-2 font-extrabold text-[1.2rem] max-[399px]:text-[1.08rem] sm:text-[1.35rem] text-primary mr-auto shrink-0 whitespace-nowrap" aria-label="디지털 동행 홈으로">
+          <img src="/icon-192.png" alt="" aria-hidden width={32} height={32} className="w-[1.45em] h-[1.45em] sm:w-[1.6em] sm:h-[1.6em] rounded-[0.42em] shrink-0 max-[369px]:hidden" />
           디지털 동행
         </Link>
-        <div className="flex gap-2 ml-auto">
+        <div className="flex gap-1.5 sm:gap-2 ml-auto">
         {ttsSupported && (
           <button
             type="button"
             onClick={toggleRead}
-            className={`${reading ? "btn-primary" : "btn-soft"} !px-2.5 sm:!px-3 !gap-1 !min-h-0 py-2`}
+            className={`${reading ? "btn-primary" : "btn-soft"} !px-2 sm:!px-3 !gap-1 !min-h-0 py-2`}
             aria-label={reading ? "읽기 멈추기" : "이 화면 글자를 소리로 읽어 주기"}
             aria-pressed={reading}
           >
@@ -59,7 +59,7 @@ function Header() {
         <button
           type="button"
           onClick={() => update({ fontSize: NEXT_FONT[settings.fontSize] })}
-          className="btn-soft !px-2.5 sm:!px-3 !gap-1 !min-h-0 py-2"
+          className="btn-soft !px-2 sm:!px-3 !gap-1 !min-h-0 py-2"
           aria-label={`글씨 크기 바꾸기. 지금은 ${FONT_LABEL[settings.fontSize]}`}
         >
           <span aria-hidden className="font-extrabold">가</span>
