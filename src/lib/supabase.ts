@@ -23,6 +23,7 @@ export function friendlyAuthError(e: unknown): string {
   if (/invalid.*email|email_address_invalid/i.test(msg + code)) return "이메일 주소 모양이 올바르지 않아요. 예: hong@naver.com";
   if (/same_password|should be different/i.test(msg + code)) return "예전과 다른 새 비밀번호를 넣어 주세요.";
   if (/Failed to fetch|NetworkError|network/i.test(msg)) return "인터넷 연결을 확인해 주세요.";
+  if (/permission denied|42501/i.test(msg + code)) return "저장 권한 설정이 빠져 있어요. 관리자에게 알려 주세요. (Supabase 표 권한: README의 Supabase 설정 참고)";
   if (/JWT|session/i.test(msg)) return "로그인이 풀렸어요. 다시 로그인해 주세요.";
   return "문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.";
 }

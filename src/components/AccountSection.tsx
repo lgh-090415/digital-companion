@@ -8,7 +8,7 @@ import Field from "./Field";
 import { Notice, Toggle } from "./ui";
 
 export default function AccountSection() {
-  const { configured, ready, user, profile, signOut, updateProfile } = useAuth();
+  const { configured, ready, user, profile, profileError, signOut, updateProfile } = useAuth();
   const [nick, setNick] = useState("");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
@@ -64,6 +64,11 @@ export default function AccountSection() {
           <span aria-hidden>👋</span> {profile?.nickname || "어르신"}님, 반가워요
         </h2>
         <p className="text-muted text-[0.9rem]">{user.email}</p>
+        {profileError && (
+          <div className="mt-3">
+            <Notice tone="error">{profileError}</Notice>
+          </div>
+        )}
         <form
           className="mt-4 space-y-2"
           onSubmit={(e) => {

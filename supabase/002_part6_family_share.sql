@@ -70,3 +70,7 @@ $$;
 
 revoke all on function public.get_shared_progress(uuid) from public;
 grant execute on function public.get_shared_progress(uuid) to anon, authenticated;
+
+-- 로그인한 사용자에게 표 사용 권한 (RLS 규칙으로 본인 것만)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles, public.learning_records, public.chat_history, public.family_shares, public.security_reports to authenticated;

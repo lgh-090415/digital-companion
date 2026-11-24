@@ -22,6 +22,7 @@ interface AuthCtx {
   configured: boolean;
   user: User | null;
   profile: Profile | null;
+  profileError: string;
   signUp: (p: { nickname: string; email: string; password: string; fontSize: FontSize; voiceEnabled: boolean }) => Promise<{ needsConfirm: boolean }>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -39,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(!supabase);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileError, setProfileError] = useState("");
   const applyingProfile = useRef(false);
   const user = session?.user ?? null;
 
@@ -66,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle()
       .then(async ({ data, error }) => {
         if (!alive) return;
+        setProfileError(error ? `프로필을 불러오지 못했어요. ${friendlyAuthError(error)}` : "");
         let p = data as Profile | null;
         if (!p && !error) {
           // 가입 트리거가 없던 예전 계정이면 지금 만들기
@@ -154,9 +157,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateProfile = useCallback(
     async (patch: Partial<Omit<Profile, "id">>) => {
       if (!user) throw new Error("로그인이 필요해요.");
-      const { error } = await need().from("profiles").update(patch).eq("id", user.id);
+      // upsert: 프로필 줄이 없어도 만들고, 저장된 값을 돌려받아 정말 저장됐는지 확인
+      const { data, error } = await need()
+        .from("profiles")
+        .upsert({ id: user.id, ...patch })
+        .select("id,nickname,font_size,voice_enabled,save_history,share_with_family")
+        .single();
       if (error) throw new Error(friendlyAuthError(error));
-      setProfile((p) => (p ? { ...p, ...patch } : p));
+      setProfile(data as Profile);
+      setProfileError("");
     },
     [user],
   );
@@ -167,6 +176,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       configured: Boolean(supabase),
       user,
       profile,
+      profileError,
       signUp,
       signIn,
       signOut,
@@ -175,7 +185,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updateProfile,
       canSaveHistory: Boolean(user && profile && profile.save_history !== false),
     }),
-    [ready, user, profile, signUp, signIn, signOut, sendReset, updatePassword, updateProfile],
+    [ready, user, profile, profileError, signUp, signIn, signOut, sendReset, updatePassword, updateProfile],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -99,3 +99,8 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- 로그인한 사용자에게 표 사용 권한 (최근 Supabase는 SQL로 만든 표에 자동으로 주지 않을 수 있어요)
+-- 어떤 행을 볼 수 있는지는 위 RLS 규칙이 정합니다 (본인 것만).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles, public.learning_records, public.chat_history, public.security_reports to authenticated;
