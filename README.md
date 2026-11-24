@@ -12,7 +12,7 @@
 | 3부 | ① 카메라·화면공유 AI 도우미 (동의·켜짐 표시·자동 꺼짐·사진 미저장, 다음/다른 말로/잘못 눌렀어요/영어 뜻/크게 보기) | ✅ |
 | 4부 | ③ 매장별 가상 키오스크 연습(따라 하기·혼자·자유) + 결과 분석·추천·AI 조언 + 학습 기록(이 기기) | ✅ |
 | 5부 | ② 매장 QR 만들기·포스터 인쇄, 앱 안 QR 찍기(가짜 QR 경고), 매장 안내 페이지 | ✅ |
-| 6부 | 로그인·회원가입(Supabase) + 학습 기록 저장 | 다음 |
+| 6부 | 회원가입·로그인·비밀번호 찾기(Supabase Auth), 설정·연습 기록·질문 계정 저장, 개인정보 설정, 가족 공유(동의·링크·끊기) | ✅ |
 
 ## 1부 파일 구성 (읽는 순서 추천)
 
@@ -29,6 +29,9 @@ src/lib/features.ts  ← 메인 화면 8개 기능 목록 (준비 중 표시 포
 src/components/      ← 공통 틀(위·아래 메뉴)과 큰 버튼·스위치
 src/lib/camera.ts    ← 카메라·화면 공유 켜기/끄기, 사진 한 장 만들기(크게 보기 자르기 포함)
 src/lib/qr.ts        ← 매장 QR 만들기·읽기(BarcodeDetector, 없으면 jsQR)·외부 QR 판별
+src/lib/supabase.ts  ← Supabase 연결, 로그인 오류를 쉬운 말로
+src/lib/auth.tsx     ← 로그인 상태·프로필, 설정을 프로필과 맞추기
+src/lib/cloud.ts     ← 연습 기록·질문 계정 저장, 가족 공유 링크
 src/lib/records.ts   ← 연습 기록 저장·요약·다음 연습 추천(규칙 기반)
 src/components/KioskScreen.tsx ← 가상 키오스크 화면
 src/pages/           ← 화면별 파일 (Home, Helper, PracticeList, PracticePlay, Records, Scan, StoreLanding, StoresQR, StorePoster, Ask, Translate, MyPage, Learn, ComingSoon)
@@ -65,7 +68,13 @@ src/pages/           ← 화면별 파일 (Home, Helper, PracticeList, PracticeP
 `.replit` 파일이 그대로 있어서 Import 후 Secrets에 위 3개 값을 넣고 Run 하면 됩니다.
 
 ## Supabase 설정
-Supabase 대시보드 → **SQL Editor** → `supabase/schema.sql` 전체 붙여넣기 → **Run**
+1. **SQL Editor** → `supabase/schema.sql` 전체 붙여넣기 → **Run** (1부)
+2. **SQL Editor** → `supabase/002_part6_family_share.sql` 전체 붙여넣기 → **Run** (6부: 가족 공유, 틀린 횟수 칸)
+3. **Authentication → URL Configuration**
+   - Site URL: `https://digital-companion-p4ya.onrender.com`
+   - Redirect URLs: `https://digital-companion-p4ya.onrender.com/**`
+   (가입 확인·비밀번호 찾기 메일의 링크가 이 주소로 돌아오게 하는 설정)
+4. 참고: Supabase 기본 메일 발송은 시간당 보낼 수 있는 수가 적어요. 실제 서비스로 많이 쓰려면 Authentication → SMTP에 별도 메일 서비스를 연결하세요.
 
 ## 직접 확인해 보기 (Shell)
 ```bash

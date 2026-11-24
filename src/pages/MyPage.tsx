@@ -1,5 +1,6 @@
 /** 마이페이지: 접근성 설정 + 앱 상태 (로그인은 6부) */
 import { Link } from "react-router-dom";
+import AccountSection from "../components/AccountSection";
 import { Notice, PageHeader, Segmented, SpeakButton, Toggle } from "../components/ui";
 import { supabaseConfigured, useHealth } from "../lib/api";
 import { FONT_LABEL, useSettings, type ButtonSize, type FontSize } from "../lib/settings";
@@ -31,10 +32,7 @@ export default function MyPage() {
     <div className="space-y-6">
       <PageHeader title="마이페이지" icon="🙂" desc="글씨, 버튼, 소리를 편하게 맞춰 보세요. 바꾸면 바로 적용돼요." />
 
-      <Notice>
-        <p className="font-bold">로그인은 다음 단계(6부)에서 생겨요.</p>
-        <p className="text-[0.92rem] mt-1">지금 설정은 이 기기에만 저장돼요. 다른 기기에서는 다시 맞춰 주세요.</p>
-      </Notice>
+      <AccountSection />
 
       <section className="space-y-3" aria-labelledby="sec-view">
         <h2 id="sec-view" className="font-extrabold text-[1.25rem]">

@@ -1,8 +1,11 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
+import { AuthProvider } from "./lib/auth";
 import { SettingsProvider } from "./lib/settings";
 import Ask from "./pages/Ask";
+import { Login, ResetPassword, Signup, UpdatePassword } from "./pages/AuthPages";
+import Family from "./pages/Family";
 import ComingSoon from "./pages/ComingSoon";
 import Helper from "./pages/Helper";
 import Home from "./pages/Home";
@@ -28,6 +31,7 @@ import Translate from "./pages/Translate";
 export default function App() {
   return (
     <SettingsProvider>
+      <AuthProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -41,6 +45,11 @@ export default function App() {
             <Route path="practice/:slug" element={<PracticePlay />} />
             <Route path="practice/:slug/:missionId" element={<PracticePlay />} />
             <Route path="records" element={<Records />} />
+            <Route path="login" element={<Login />} />
+            <Route path="signup" element={<Signup />} />
+            <Route path="reset-password" element={<ResetPassword />} />
+            <Route path="update-password" element={<UpdatePassword />} />
+            <Route path="family/:token" element={<Family />} />
             <Route path="scan" element={<Suspense fallback={<Loading />}><Scan /></Suspense>} />
             <Route path="s/:slug" element={<StoreLanding />} />
             <Route path="stores" element={<Suspense fallback={<Loading />}><StoresQR /></Suspense>} />
@@ -51,6 +60,7 @@ export default function App() {
           <Route path="stores/:slug/poster" element={<Suspense fallback={<Loading />}><StorePoster /></Suspense>} />
         </Routes>
       </BrowserRouter>
+      </AuthProvider>
     </SettingsProvider>
   );
 }

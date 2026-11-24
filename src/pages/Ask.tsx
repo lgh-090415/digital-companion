@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MicButton, Notice, PageHeader, SpeakButton } from "../components/ui";
 import { askAI, type ChatMessage } from "../lib/api";
+import { useAuth } from "../lib/auth";
+import { saveChat } from "../lib/cloud";
 import { useSettings } from "../lib/settings";
 import { stopSpeaking, useSpeechRecognition } from "../lib/speech";
 
@@ -9,6 +11,7 @@ const EXAMPLES = ["휴대전화로 기차표 예매하는 방법", "카카오톡
 
 export default function Ask() {
   const { settings, say } = useSettings();
+  const { canSaveHistory } = useAuth();
   const stt = useSpeechRecognition();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
@@ -34,6 +37,7 @@ export default function Ask() {
       const answer = await askAI("ask", next, settings.easyKorean);
       setMessages([...next, { role: "assistant", content: answer }]);
       say(answer);
+      if (canSaveHistory) void saveChat(q, answer, "ask").catch(() => {});
     } catch (e) {
       setError((e as Error).message);
       setMessages(messages); // 실패한 질문은 되돌려서 다시 보낼 수 있게

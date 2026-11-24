@@ -1,8 +1,10 @@
 /** 나의 학습 기록 — 이 기기에 저장된 연습 결과를 모아 보여 주고 다음 학습을 추천 */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Notice, PageHeader } from "../components/ui";
-import { clearRecords, listRecords, MODE_LABEL, recommendNext, summarize } from "../lib/records";
+import { useAuth } from "../lib/auth";
+import { deleteAllCloud, listRecentQuestions, uploadLocal, useAllRecords } from "../lib/cloud";
+import { clearRecords, MODE_LABEL, recommendNext, summarize } from "../lib/records";
 
 function fmtDate(iso: string) {
   const d = new Date(iso);
@@ -10,14 +12,54 @@ function fmtDate(iso: string) {
 }
 
 export default function Records() {
-  const [records, setRecords] = useState(listRecords);
+  const { user } = useAuth();
+  const { records, localOnly, loading, error, reload, setRecords } = useAllRecords(Boolean(user));
   const [confirmClear, setConfirmClear] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const [moveMsg, setMoveMsg] = useState("");
+  const [questions, setQuestions] = useState<string[]>([]);
+  useEffect(() => {
+    if (user) listRecentQuestions().then(setQuestions).catch(() => {});
+  }, [user]);
   const sum = useMemo(() => summarize(records), [records]);
   const rec = useMemo(() => recommendNext(records, records[0]), [records]);
 
   return (
     <div className="space-y-5">
       <PageHeader title="나의 학습 기록" icon="📒" desc="지금까지 연습한 내용과 다음에 하면 좋은 공부를 보여 드려요." />
+
+      <p className="text-[0.9rem] font-bold text-muted" role="status">
+        {user ? (loading ? "계정 기록을 불러오는 중…" : "☁️ 계정에 저장된 기록이에요") : "📱 이 기기에 저장된 기록이에요"}
+      </p>
+      {error && <Notice tone="error">{error}</Notice>}
+      {user && localOnly.length > 0 && (
+        <Notice>
+          <p>
+            이 기기에만 있는 기록이 <b>{localOnly.length}개</b> 있어요. 계정으로 옮기면 다른 기기에서도 볼 수 있어요.
+          </p>
+          <button
+            type="button"
+            className="btn-primary w-full mt-3"
+            disabled={moving}
+            onClick={async () => {
+              setMoving(true);
+              setMoveMsg("");
+              try {
+                await uploadLocal(localOnly);
+                setMoveMsg("계정으로 옮겼어요.");
+                await reload();
+              } catch (e) {
+                setMoveMsg((e as Error).message);
+              } finally {
+                setMoving(false);
+              }
+            }}
+          >
+            {moving ? "옮기는 중…" : "계정으로 옮기기"}
+          </button>
+          {moveMsg && <p className="mt-2 font-bold">{moveMsg}</p>}
+        </Notice>
+      )}
 
       {records.length === 0 ? (
         <Notice>
@@ -70,6 +112,21 @@ export default function Records() {
             </section>
           )}
 
+          {questions.length > 0 && (
+            <section className="card p-4" aria-labelledby="q-title">
+              <h2 id="q-title" className="font-extrabold text-[1.15rem] mb-2">
+                <span aria-hidden>💬</span> 최근에 물어본 것
+              </h2>
+              <ul className="space-y-1.5">
+                {questions.map((q, i) => (
+                  <li key={i} className="rounded-xl bg-sky px-3 py-2">
+                    {q}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {rec && (
             <Link to={`/practice/${rec.storeSlug}/${rec.missionId}`} className="card tile block p-5 border-2 border-primary bg-sky">
               <span className="text-[0.85rem] font-bold text-muted">다음 추천 공부</span>
@@ -103,7 +160,9 @@ export default function Records() {
           </section>
 
           <div className="card p-4">
-            <p className="text-muted text-[0.9rem]">기록은 이 기기에만 저장돼요. 로그인 기능(6부)이 생기면 계정에 저장하고, 원하시면 가족과 공유할 수 있어요.</p>
+            <p className="text-muted text-[0.9rem]">
+              {user ? "계정과 이 기기의 기록을 함께 지워요. 가족 공유는 마이페이지에서 켜고 끌 수 있어요." : "기록은 이 기기에만 저장돼요. 로그인하면 계정에 저장하고, 원하시면 가족과 공유할 수 있어요."}
+            </p>
             {!confirmClear ? (
               <button type="button" className="btn-line w-full mt-3" onClick={() => setConfirmClear(true)}>
                 기록 모두 지우기
@@ -118,7 +177,8 @@ export default function Records() {
                   <button
                     type="button"
                     className="btn bg-danger text-white"
-                    onClick={() => {
+                    onClick={async () => {
+                      if (user) await deleteAllCloud().catch(() => {});
                       clearRecords();
                       setRecords([]);
                       setConfirmClear(false);

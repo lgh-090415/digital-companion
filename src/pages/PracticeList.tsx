@@ -2,10 +2,13 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { STORES } from "../../shared/stores";
 import { PageHeader } from "../components/ui";
-import { listRecords, missionDone, recommendNext } from "../lib/records";
+import { useAuth } from "../lib/auth";
+import { useAllRecords } from "../lib/cloud";
+import { missionDone, recommendNext } from "../lib/records";
 
 export default function PracticeList() {
-  const records = useMemo(listRecords, []);
+  const { user } = useAuth();
+  const { records } = useAllRecords(Boolean(user));
   const rec = useMemo(() => recommendNext(records), [records]);
 
   return (

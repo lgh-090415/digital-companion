@@ -44,19 +44,18 @@ export function Toggle({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="card w-full flex items-center gap-4 p-4 text-left"
+      className="card w-full flex flex-wrap items-center gap-x-4 gap-y-2 p-4 text-left"
       style={{ minHeight: "var(--tap)" }}
     >
-      <span className="flex-1">
+      <span className="flex-1 min-w-[62%]">
         <span className="block font-bold text-[1.1rem]">{label}</span>
         {desc && <span className="block text-muted text-[0.9rem] mt-0.5">{desc}</span>}
       </span>
-      <span className={`shrink-0 font-bold text-[0.9rem] ${checked ? "text-primary" : "text-muted"}`}>{checked ? "켜짐" : "꺼짐"}</span>
-      <span
-        aria-hidden
-        className={`shrink-0 relative w-16 h-9 rounded-full transition ${checked ? "bg-primary" : "bg-line"}`}
-      >
-        <span className={`absolute top-1 h-7 w-7 rounded-full bg-card shadow transition-all ${checked ? "left-8" : "left-1"}`} />
+      <span className="ml-auto shrink-0 flex items-center gap-3">
+        <span className={`font-bold text-[0.9rem] ${checked ? "text-primary" : "text-muted"}`}>{checked ? "켜짐" : "꺼짐"}</span>
+        <span aria-hidden className={`relative w-16 h-9 rounded-full transition ${checked ? "bg-primary" : "bg-line"}`}>
+          <span className={`absolute top-1 h-7 w-7 rounded-full bg-card shadow transition-all ${checked ? "left-8" : "left-1"}`} />
+        </span>
       </span>
     </button>
   );

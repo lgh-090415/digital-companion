@@ -8,6 +8,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { getStore } from "../../shared/stores";
 import { Notice, PageHeader, SpeakButton } from "../components/ui";
 import { askGuide, useHealth, type Guide, type GuideMode } from "../lib/api";
+import { useAuth } from "../lib/auth";
+import { saveChat } from "../lib/cloud";
 import { cameraSupported, captureFrame, openStream, screenShareSupported, stopStream, tapToVideoPoint, type Source } from "../lib/camera";
 import { useSettings } from "../lib/settings";
 import { stopSpeaking, useSpeechRecognition } from "../lib/speech";
@@ -38,6 +40,7 @@ export default function Helper() {
   const store = getStore(params.get("store") ?? undefined);
   const wantTranslate = params.get("intent") === "translate";
   const { settings, say } = useSettings();
+  const { canSaveHistory } = useAuth();
   const { health } = useHealth();
   const stt = useSpeechRecognition();
 
@@ -171,6 +174,7 @@ export default function Helper() {
       setShowTerms(mode === "translate" || mode === "zoom");
       setHistory((h) => [...h, { role: "user" as const, text: USER_TEXT[mode] }, { role: "assistant" as const, text: g.instruction }].slice(-8));
       say(speechFor(g));
+      if (canSaveHistory) void saveChat(`${goal.trim() || "(목표 없음)"} — ${USER_TEXT[mode]}`, g.instruction, "helper").catch(() => {});
       requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (e) {
       setError((e as Error).message);

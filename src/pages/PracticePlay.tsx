@@ -11,6 +11,8 @@ import { getScreen, getStore, SKILL_LABEL, type KioskOption } from "../../shared
 import KioskScreen, { type CartLine } from "../components/KioskScreen";
 import { Notice, PageHeader, SpeakButton } from "../components/ui";
 import { askAI } from "../lib/api";
+import { useAuth } from "../lib/auth";
+import { saveCloudRecord } from "../lib/cloud";
 import {
   judgeDifficulty,
   listRecords,
@@ -39,6 +41,8 @@ export default function PracticePlay() {
   const store = getStore(slug);
   const mission = store?.missions.find((m) => m.id === missionId) ?? store?.missions[0];
   const { settings, say } = useSettings();
+  const { user, canSaveHistory } = useAuth();
+  const [cloudMsg, setCloudMsg] = useState("");
 
   const [mode, setMode] = useState<PracticeMode | null>(null);
   const [path, setPath] = useState<Choice[]>([]);
@@ -124,6 +128,12 @@ export default function PracticePlay() {
     };
     saveRecord(r);
     setRecord(r);
+    if (canSaveHistory) {
+      setCloudMsg("계정에 저장하는 중…");
+      saveCloudRecord(r)
+        .then(() => setCloudMsg("계정에도 저장했어요. 다른 기기에서도 볼 수 있어요."))
+        .catch((e) => setCloudMsg(`계정 저장은 못 했어요: ${(e as Error).message} (이 기기에는 저장됐어요)`));
+    } else setCloudMsg(user ? "기록 저장을 꺼 두셔서 이 기기에만 저장했어요." : "이 기기에 저장했어요. 로그인하면 계정에도 저장돼요.");
     const next = recommendNext(listRecords(), r);
     setRec(next);
     const praise = mTotal + hTotal === 0 ? "한 번도 안 틀리고 끝까지 하셨어요! 정말 잘하셨어요." : "끝까지 해내셨어요! 잘하셨어요.";
@@ -158,6 +168,7 @@ export default function PracticePlay() {
     setRec(null);
     setCoach("");
     setCoachError("");
+    setCloudMsg("");
     setWrongId(null);
     startedAt.current = Date.now();
   }
@@ -406,7 +417,7 @@ export default function PracticePlay() {
               </Link>
             )}
           </div>
-          <p className="text-muted text-[0.8rem] mt-3">기록은 이 기기에 저장됐어요. (로그인 기능이 생기면 계정에도 저장돼요)</p>
+          <p className="text-muted text-[0.85rem] mt-3" role="status">{cloudMsg}</p>
         </section>
       )}
 

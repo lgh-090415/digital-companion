@@ -3,12 +3,15 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Notice, PageHeader, SpeakButton } from "../components/ui";
 import { askAI } from "../lib/api";
+import { useAuth } from "../lib/auth";
+import { saveChat } from "../lib/cloud";
 import { useSettings } from "../lib/settings";
 
 const EXAMPLES = ["Sign Up", "Forgot Password?", "Payment", "Continue", "Take out"];
 
 export default function Translate() {
   const { settings, say } = useSettings();
+  const { canSaveHistory } = useAuth();
   const [text, setText] = useState("");
   const [result, setResult] = useState("");
   const [loading, setLoading] = useState(false);
@@ -25,6 +28,7 @@ export default function Translate() {
       const answer = await askAI("translate", [{ role: "user", content: q }], settings.easyKorean);
       setResult(answer);
       say(answer);
+      if (canSaveHistory) void saveChat(q, answer, "translate").catch(() => {});
     } catch (e) {
       setError((e as Error).message);
     } finally {
