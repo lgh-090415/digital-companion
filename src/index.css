@@ -2,42 +2,96 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 색 변수: 기본(따뜻한 흰색 + 연한 파랑·초록) */
+/* ── 색 변수: 기본(따뜻한 흰색 + 연한 파랑·초록) ── */
 :root {
-  --bg: 251 250 247;
+  --bg: 250 249 246;
   --card: 255 255 255;
-  --ink: 31 42 55;
+  --ink: 28 39 52;
   --muted: 75 85 99;
   --line: 222 228 236;
-  --primary: 47 107 201;
+  --primary: 41 98 196;
   --on-primary: 255 255 255;
-  --sky: 232 241 252;
-  --accent: 30 132 90;
-  --mint: 228 245 236;
-  --warn: 146 84 0;
+  --sky: 230 240 252;
+  --accent: 24 128 86;
+  --mint: 226 244 234;
+  --peach: 255 236 222;
+  --lilac: 238 234 252;
+  --sun: 255 245 210;
+  --warn: 140 80 0;
   --warn-bg: 255 244 219;
   --danger: 185 28 28;
-  font-size: 20px; /* 기본 글씨를 크게 시작 (2부에서 조절 기능 연결) */
+  --tap: 3.75rem; /* 버튼 최소 높이 */
+  font-size: 19px; /* 글씨 크기 설정이 이 값을 바꿉니다 */
+}
+html[data-btn="large"] {
+  --tap: 4.75rem;
 }
 
-/* 고대비 모드 (2부에서 켜고 끄는 버튼 연결) */
+/* ── 고대비 모드 ── */
 html.hc {
   --bg: 0 0 0;
   --card: 0 0 0;
   --ink: 255 255 255;
-  --muted: 230 230 230;
+  --muted: 235 235 235;
   --line: 255 255 255;
   --primary: 255 230 0;
   --on-primary: 0 0 0;
-  --sky: 20 20 20;
+  --sky: 0 0 0;
   --accent: 120 255 170;
-  --mint: 20 20 20;
+  --mint: 0 0 0;
+  --peach: 0 0 0;
+  --lilac: 0 0 0;
+  --sun: 0 0 0;
   --warn: 255 230 0;
-  --warn-bg: 30 30 0;
-  --danger: 255 120 120;
+  --warn-bg: 0 0 0;
+  --danger: 255 140 140;
+}
+html.hc .card,
+html.hc .tile,
+html.hc .btn-soft {
+  border-width: 2px !important;
+  border-color: rgb(255 255 255) !important;
 }
 
 body {
   @apply bg-bg text-ink font-sans antialiased;
   word-break: keep-all;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 4px solid rgb(var(--primary));
+  outline-offset: 3px;
+  border-radius: 0.75rem;
+}
+
+@layer components {
+  .card {
+    @apply bg-card border border-line rounded-[1.5rem];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 font-bold text-[1.05rem] leading-tight select-none
+      transition active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100;
+    min-height: var(--tap);
+  }
+  .btn-primary {
+    @apply btn bg-primary text-on-primary shadow-sm;
+  }
+  .btn-soft {
+    @apply btn bg-sky text-primary border border-transparent;
+  }
+  .btn-line {
+    @apply btn bg-card text-ink border-2 border-line;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full border-2 border-line bg-card px-4 font-semibold text-[0.95rem];
+    min-height: calc(var(--tap) * 0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
