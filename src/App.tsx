@@ -3,6 +3,7 @@ import Layout from "./components/Layout";
 import { SettingsProvider } from "./lib/settings";
 import Ask from "./pages/Ask";
 import ComingSoon from "./pages/ComingSoon";
+import Helper from "./pages/Helper";
 import Home from "./pages/Home";
 import Learn from "./pages/Learn";
 import MyPage from "./pages/MyPage";
@@ -19,8 +20,8 @@ export default function App() {
             <Route path="translate" element={<Translate />} />
             <Route path="learn" element={<Learn />} />
             <Route path="me" element={<MyPage />} />
-            {/* 3부·4부에서 실제 화면으로 바뀝니다 */}
-            <Route path="helper" element={<ComingSoon id="helper" />} />
+            <Route path="helper" element={<Helper />} />
+            {/* 4부에서 실제 화면으로 바뀝니다 */}
             <Route path="practice" element={<ComingSoon id="practice" />} />
             <Route path="soon/:id" element={<ComingSoon />} />
             <Route path="*" element={<ComingSoon />} />

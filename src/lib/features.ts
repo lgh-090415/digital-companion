@@ -11,7 +11,7 @@ export interface Feature {
 }
 
 export const FEATURES: Feature[] = [
-  { id: "helper", title: "AI 화면 도우미", desc: "키오스크나 화면을 카메라로 비추면 무엇을 누를지 알려 드려요", icon: "📷", tint: "sky", to: "/helper", ready: false, plan: "3부" },
+  { id: "helper", title: "AI 화면 도우미", desc: "키오스크나 화면을 카메라로 비추면 무엇을 누를지 알려 드려요", icon: "📷", tint: "sky", to: "/helper", ready: true, plan: "" },
   { id: "practice", title: "키오스크 연습", desc: "카페·병원·기차역 키오스크를 미리 연습해요", icon: "🧾", tint: "mint", to: "/practice", ready: false, plan: "4부" },
   { id: "ask", title: "음성으로 질문하기", desc: "말로 물어보면 쉬운 말로 답해 드려요", icon: "🎤", tint: "peach", to: "/ask", ready: true, plan: "" },
   { id: "search", title: "AI 대화형 검색", desc: "궁금한 것을 대화하듯 찾아 드려요", icon: "🔎", tint: "lilac", to: "/soon/search", ready: false, plan: "다음 단계" },

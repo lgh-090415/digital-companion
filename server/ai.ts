@@ -273,6 +273,9 @@ export async function guide(input: GuideInput): Promise<Guide> {
 
   const system = `${BASE_RULES}${easy}
 상황: ${sourceText}${storeText}
+어르신의 목표가 있으면 그 목표를 이루기 위해 지금 눌러야 할 버튼 '하나만' 안내한다. 다른 선택지를 나열하지 않는다.
+목표가 없거나 화면이 목표와 상관없으면, 이 화면이 무엇이고 무엇을 할 수 있는지 짧게 알려 준다.
+사진에 키오스크·화면이 잘 안 보이면 confidence=low 로 하고, 어떻게 다시 찍으면 되는지(더 가까이, 정면에서, 빛 반사 피하기) 알려 준다.
 위치는 '화면 왼쪽 위/가운데/오른쪽 아래'처럼, 색과 그림도 함께 말해 준다.
 비밀번호·카드번호 입력 화면이면 sensitive_screen=true 로 하고, 숫자 내용은 읽지 말고 "직접 확인하고 입력하세요"라고만 안내한다.
 답은 반드시 정해진 JSON 형식으로만 한다.`;

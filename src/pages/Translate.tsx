@@ -91,7 +91,7 @@ export default function Translate() {
 
       <Notice>
         <p className="text-[0.95rem]">
-          <span aria-hidden>📷</span> 화면이나 안내문을 <b>사진으로 찍어서</b> 번역하는 기능은 <Link to="/helper" className="underline font-bold">AI 화면 도우미</Link>(3부)에 들어가요.
+          <span aria-hidden>📷</span> 화면이나 안내문을 <b>카메라로 비춰서</b> 번역하려면 <Link to="/helper?intent=translate" className="underline font-bold">AI 화면 도우미로 번역하기</Link>를 눌러 주세요.
         </p>
       </Notice>
     </div>

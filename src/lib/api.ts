@@ -49,3 +49,31 @@ export function useHealth() {
 }
 
 export const supabaseConfigured = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
+
+export type Guide = {
+  screen_summary: string;
+  sensitive_screen: boolean;
+  instruction: string;
+  button_label: string;
+  location_hint: string;
+  english_terms: { en: string; ko: string; meaning: string }[];
+  goal_reached: boolean;
+  confidence: "high" | "medium" | "low";
+  uncertainty_note: string;
+  back_tip: string;
+};
+
+export type GuideMode = "start" | "next" | "rephrase" | "back" | "zoom" | "translate";
+
+export function askGuide(body: {
+  mode: GuideMode;
+  goal: string;
+  source: "camera" | "screen";
+  image?: string;
+  storeSlug?: string;
+  easyKorean: boolean;
+  history: { role: "user" | "assistant"; text: string }[];
+  previous?: string;
+}) {
+  return postJSON<Guide>("/api/guide", body);
+}
