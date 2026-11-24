@@ -61,6 +61,7 @@ export function toUserError(e: unknown): UserError {
   if (status === 404) return new UserError("AI 모델 이름이 바뀌었어요. 관리자에게 모델 설정 확인을 요청해 주세요.", 503);
   if (status === 400) return new UserError("사진을 읽지 못했어요. 조금 더 가까이, 흔들리지 않게 다시 찍어 주세요.", 400);
   if (status && status >= 500) return new UserError("AI 서비스가 잠시 불안정해요. 잠시 뒤 다시 시도해 주세요.", 502);
+  if (isTimeout(e)) return new UserError("AI 답이 너무 늦어지고 있어요. 잠시 뒤 다시 눌러 주세요.", 504);
   if (/fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(msg))
     return new UserError("AI 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.", 502);
   return new UserError("알 수 없는 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.", 500);
@@ -77,22 +78,35 @@ let claude: Anthropic | null = null;
 const geminiClient = () => (gemini ??= new GoogleGenAI({ apiKey: env("GEMINI_API_KEY") }));
 const claudeClient = () => (claude ??= new Anthropic({ apiKey: env("ANTHROPIC_API_KEY") }));
 
-/** Gemini: 혼잡·한도 초과·모델 없음이면 다음 모델로 넘어가며 시도 */
-export async function withGeminiFallback<T>(fn: (model: string) => Promise<T>): Promise<T> {
+/** Gemini: 혼잡·한도 초과·모델 없음·시간 초과면 다음 모델로 넘어가며 시도 (모델당 18초, 전체 40초 안에서) */
+const PER_MODEL_MS = 18_000;
+const TOTAL_MS = 40_000;
+export async function withGeminiFallback<T>(fn: (model: string, signal: AbortSignal) => Promise<T>): Promise<T> {
   const models = GEMINI_MODELS();
+  const started = Date.now();
   let lastError: unknown;
   for (const model of models) {
+    const left = TOTAL_MS - (Date.now() - started);
+    if (left < 3_000) break;
+    const signal = AbortSignal.timeout(Math.min(PER_MODEL_MS, left));
     try {
-      return await fn(model);
+      return await fn(model, signal);
     } catch (e) {
       lastError = e;
       const s = (e as { status?: number })?.status;
-      const retryable = s === 429 || s === 404 || s === 500 || s === 503;
+      const timedOut = signal.aborted || isTimeout(e);
+      const retryable = timedOut || s === 429 || s === 404 || s === 500 || s === 503;
       if (!retryable) throw e;
-      console.warn(`[AI] ${model} 사용 불가(${s}) → 다음 모델 시도`);
+      console.warn(`[AI] ${model} 사용 불가(${timedOut ? "시간 초과" : s}) → 다음 모델 시도`);
+      if (timedOut) lastError = new UserError("AI 답이 너무 늦어지고 있어요. 잠시 뒤 다시 눌러 주세요.", 504);
     }
   }
-  throw lastError;
+  throw lastError ?? new UserError("AI 답이 너무 늦어지고 있어요. 잠시 뒤 다시 눌러 주세요.", 504);
+}
+
+function isTimeout(e: unknown) {
+  const name = (e as Error)?.name ?? "";
+  return name === "AbortError" || name === "TimeoutError" || /aborted|timeout/i.test(String((e as Error)?.message ?? ""));
 }
 
 // ─────────────────────────── 공통 호출 2가지 ───────────────────────────
@@ -104,11 +118,12 @@ async function askStructured(system: string, userText: string, image: string | u
     const parts: { text?: string; inlineData?: { mimeType: string; data: string } }[] = [];
     if (image) parts.push({ inlineData: { mimeType: "image/jpeg", data: image } });
     parts.push({ text: userText });
-    const res = await withGeminiFallback((model) =>
+    const res = await withGeminiFallback((model, signal) =>
       geminiClient().models.generateContent({
         model,
         contents: [{ role: "user", parts }],
         config: {
+          abortSignal: signal,
           systemInstruction: system,
           responseMimeType: "application/json",
           responseJsonSchema: schema,
@@ -122,14 +137,17 @@ async function askStructured(system: string, userText: string, image: string | u
   const content: Anthropic.ContentBlockParam[] = [];
   if (image) content.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } });
   content.push({ type: "text", text: userText });
-  const res = await claudeClient().messages.create({
+  const res = await claudeClient().messages.create(
+    {
     model: CLAUDE_MODEL(),
     max_tokens: 1200,
     system,
     tools: [{ name: "answer", description: "정해진 형식으로 답한다.", input_schema: schema as Anthropic.Tool.InputSchema }],
     tool_choice: { type: "tool", name: "answer" },
     messages: [{ role: "user", content }],
-  });
+    },
+    { timeout: TOTAL_MS },
+  );
   const block = res.content.find((b) => b.type === "tool_use");
   if (!block || block.type !== "tool_use") throw new UserError("AI가 답을 만들지 못했어요. 다시 한번 눌러 주세요.", 502);
   return block.input as Record<string, unknown>;
@@ -139,16 +157,16 @@ async function askStructured(system: string, userText: string, image: string | u
 async function askText(system: string, messages: { role: "user" | "assistant"; content: string }[]) {
   const p = requireProvider();
   if (p === "gemini") {
-    const res = await withGeminiFallback((model) =>
+    const res = await withGeminiFallback((model, signal) =>
       geminiClient().models.generateContent({
         model,
         contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-        config: { systemInstruction: system, maxOutputTokens: 800, temperature: 0.5 },
+        config: { abortSignal: signal, systemInstruction: system, maxOutputTokens: 800, temperature: 0.5 },
       }),
     );
     return (res.text ?? "").trim();
   }
-  const res = await claudeClient().messages.create({ model: CLAUDE_MODEL(), max_tokens: 800, system, messages });
+  const res = await claudeClient().messages.create({ model: CLAUDE_MODEL(), max_tokens: 800, system, messages }, { timeout: TOTAL_MS });
   return res.content
     .filter((b): b is Anthropic.TextBlock => b.type === "text")
     .map((b) => b.text)

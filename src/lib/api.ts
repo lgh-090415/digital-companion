@@ -4,8 +4,15 @@ import { useEffect, useState } from "react";
 export async function postJSON<T>(url: string, body: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  } catch {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch (e) {
+    if ((e as Error)?.name === "TimeoutError" || (e as Error)?.name === "AbortError")
+      throw new Error("답이 너무 오래 걸려서 멈췄어요. 잠시 뒤 다시 눌러 주세요.");
     throw new Error("인터넷 연결을 확인해 주세요. 와이파이나 데이터가 켜져 있는지 봐 주세요.");
   }
   let data: any = null;
